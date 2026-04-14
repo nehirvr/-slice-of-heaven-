@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slice of Heaven — Artisan Pizzeria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #C0392B;
+      --red-dk: #922B21;
+      --gold:   #D4A017;
+      --cream:  #FAF3E0;
+      --brown:  #3E2005;
+      --brown2: #6B3A1F;
+      --smoke:  #1A0A00;
+      --white:  #FFFDF7;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--smoke);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 6%;
+      transition: background 0.4s, backdrop-filter 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(26, 10, 0, 0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-style: italic;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.88rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 100%;
+      height: 1px; background: var(--gold);
+      transition: right 0.35s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { right: 0; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 0 5%;
+    }
+
+    /* Wood-fire background layers */
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 70%, rgba(192,57,43,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(212,160,23,0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0D0500 0%, #1A0A00 40%, #2A1200 100%);
+    }
+
+    /* Floating embers */
+    .embers { position: absolute; inset: 0; pointer-events: none; }
+    .ember {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatEmber linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes floatEmber {
+      0%   { transform: translateY(100vh) translateX(0) scale(1);   opacity: 0; }
+      10%  { opacity: 1; }
+      85%  { opacity: 0.7; }
+      100% { transform: translateY(-10vh) translateX(var(--dx)) scale(0.3); opacity: 0; }
+    }
+
+    /* Pizza SVG ring */
+    .pizza-ring {
+      position: relative;
+      width: 320px; height: 320px;
+      margin-bottom: 2.5rem;
+      animation: slowSpin 40s linear infinite;
+      filter: drop-shadow(0 0 40px rgba(192,57,43,0.5));
+    }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+
+    .pizza-inner {
+      position: absolute; inset: 16px;
+      border-radius: 50%;
+      overflow: hidden;
+      animation: slowSpin 40s linear infinite reverse;
+    }
+
+    .hero-badge {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(212,160,23,0.35);
+      animation: none;
+    }
+
+    /* Flame flicker under pizza */
+    .flame-wrap {
+      position: absolute;
+      bottom: -30px; left: 50%; transform: translateX(-50%);
+      width: 120px; height: 80px;
+      pointer-events: none;
+    }
+    .flame {
+      position: absolute;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      border-radius: 50% 50% 30% 30%;
+      animation: flicker 1.8s ease-in-out infinite alternate;
+    }
+    .flame-1 { width: 50px; height: 70px; background: radial-gradient(ellipse at 50% 80%, #FFF176, #FF8F00, transparent); animation-delay: 0s; }
+    .flame-2 { width: 34px; height: 50px; background: radial-gradient(ellipse at 50% 80%, #FFF9C4, #F44336, transparent); animation-delay: 0.4s; left: 44%; }
+    .flame-3 { width: 26px; height: 38px; background: radial-gradient(ellipse at 50% 80%, #FFFFFF, #FF6F00, transparent); animation-delay: 0.8s; left: 56%; }
+    @keyframes flicker {
+      0%   { transform: translateX(-50%) scaleX(1)   scaleY(1)   rotate(-2deg); opacity: 0.9; }
+      50%  { transform: translateX(-50%) scaleX(0.9) scaleY(1.05) rotate(2deg); opacity: 1;   }
+      100% { transform: translateX(-50%) scaleX(1.1) scaleY(0.95) rotate(-1deg); opacity: 0.85; }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      line-height: 1.0;
+      font-weight: 900;
+      color: var(--white);
+      text-shadow: 0 4px 30px rgba(0,0,0,0.7);
+      opacity: 0;
+      animation: fadeUp 0.9s 0.55s forwards;
+    }
+    .hero-title em { color: var(--red); font-style: italic; }
+    .hero-sub {
+      margin-top: 1.4rem;
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: rgba(250,243,224,0.75);
+      letter-spacing: 0.06em;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.8s forwards;
+    }
+    .hero-cta {
+      margin-top: 2.8rem;
+      display: flex; gap: 1.2rem; justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.9s 1.05s forwards;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.9rem 2.4rem;
+      border-radius: 3px;
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+      border: 2px solid transparent;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(192,57,43,0.45);
+    }
+    .btn-primary:hover { background: var(--red-dk); transform: translateY(-3px); box-shadow: 0 8px 28px rgba(192,57,43,0.6); }
+    .btn-outline {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .btn-outline:hover { background: rgba(212,160,23,0.12); transform: translateY(-3px); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      opacity: 0; animation: fadeUp 1s 1.6s forwards;
+    }
+    .scroll-hint span { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(250,243,224,0.4); }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(212,160,23,0.6), transparent);
+      animation: scrollPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      text-align: center;
+      padding: 0.8rem 0;
+      color: var(--gold);
+      font-size: 1.3rem;
+      letter-spacing: 0.6rem;
+      opacity: 0.5;
+    }
+
+    /* ── SECTIONS shared ── */
+    section { padding: 7rem 6%; }
+    .section-label {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      color: var(--white);
+    }
+    .section-title em { color: var(--red); font-style: italic; }
+
+    /* ── STORY ── */
+    #story {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      background: linear-gradient(135deg, #110600 0%, #1E0C00 100%);
+    }
+    .story-text p {
+      margin-top: 1.6rem;
+      color: rgba(250,243,224,0.72);
+      line-height: 1.85;
+      font-size: 1.02rem;
+    }
+    .story-text p + p { margin-top: 1rem; }
+
+    .story-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .oven-wrap {
+      width: 100%; max-width: 460px;
+      position: relative;
+    }
+    /* CSS oven illustration */
+    .oven {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(160deg, #3E2005 0%, #6B3A1F 50%, #3E2005 100%);
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 2px 0 rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .oven-arch {
+      position: absolute;
+      top: 12%; left: 10%; right: 10%; bottom: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 110%, #1A0800 60%, #0D0400 100%);
+      border-radius: 60% 60% 0 0 / 55% 55% 0 0;
+      overflow: hidden;
+    }
+    .oven-glow {
+      position: absolute;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 80%; height: 50%;
+      background: radial-gradient(ellipse at 50% 100%, rgba(255,120,0,0.55), transparent 70%);
+      animation: glowPulse 2.5s ease-in-out infinite alternate;
+    }
+    @keyframes glowPulse { from { opacity: 0.6; } to { opacity: 1; } }
+    .oven-floor {
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 28%;
+      background: linear-gradient(to top, #2A1000, #3D1A00);
+      border-radius: 0 0 4px 4px;
+    }
+    /* pizza inside oven */
+    .mini-pizza {
+      position: absolute;
+      bottom: 10%; left: 50%; transform: translateX(-50%);
+      width: 60%;
+    }
+    .oven-label {
+      position: absolute;
+      bottom: 8%; left: 50%; transform: translateX(-50%);
+      font-family: 'Playfair Display', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: rgba(212,160,23,0.55);
+      white-space: nowrap;
+    }
+    .oven-stones {
+      position: absolute;
+      top: 6%; left: 0; right: 0;
+      text-align: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: rgba(212,160,23,0.4);
+    }
+    .stat-row {
+      margin-top: 2.8rem;
+      display: flex; gap: 2.5rem;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(250,243,224,0.45);
+      margin-top: 0.3rem;
+    }
+
+    /* ── MENU ── */
+    #menu {
+      background: var(--smoke);
+      text-align: center;
+    }
+    #menu .section-title { margin-bottom: 0.6rem; }
+    .menu-intro {
+      color: rgba(250,243,224,0.55);
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 3.5rem;
+    }
+    .menu-tabs {
+      display: flex; gap: 0; justify-content: center;
+      margin-bottom: 3rem;
+      border: 1px solid rgba(212,160,23,0.25);
+      border-radius: 4px;
+      overflow: hidden;
+      width: fit-content;
+      margin-left: auto; margin-right: auto;
+    }
+    .tab {
+      padding: 0.7rem 2rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+      color: rgba(250,243,224,0.5);
+      background: transparent;
+      border: none;
+      font-family: 'Lato', sans-serif;
+    }
+    .tab.active, .tab:hover { background: var(--red); color: #fff; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.8rem;
+      text-align: left;
+    }
+    .menu-card {
+      background: linear-gradient(145deg, #1E0C00, #2A1200);
+      border: 1px solid rgba(212,160,23,0.12);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .menu-card.visible {
+      animation: cardIn 0.55s forwards;
+    }
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .menu-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      border-color: rgba(212,160,23,0.4);
+    }
+    .card-img {
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-img svg { width: 100%; height: 100%; }
+    .card-body { padding: 1.4rem 1.5rem 1.6rem; }
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--white);
+    }
+    .card-desc {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: rgba(250,243,224,0.55);
+      line-height: 1.6;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 1.2rem;
+    }
+    .card-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+    .card-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      border: 1px solid rgba(192,57,43,0.5);
+      color: var(--red);
+    }
+
+    /* ── SPECIALS BANNER ── */
+    #specials {
+      padding: 5rem 6%;
+      background: linear-gradient(135deg, #8B1A10 0%, #C0392B 50%, #8B1A10 100%);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #specials::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1.5' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E") repeat;
+    }
+    #specials .section-label { color: rgba(255,255,255,0.7); }
+    #specials .section-title { color: #fff; }
+    .specials-sub { margin: 1rem auto 2.5rem; color: rgba(255,255,255,0.75); font-size: 1rem; max-width: 500px; line-height: 1.7; }
+    .specials-row {
+      display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+    }
+    .special-chip {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50px;
+      padding: 0.65rem 1.6rem;
+      font-size: 0.85rem;
+      color: #fff;
+      letter-spacing: 0.08em;
+      transition: background 0.3s, transform 0.3s;
+      cursor: default;
+    }
+    .special-chip:hover { background: rgba(0,0,0,0.5); transform: scale(1.04); }
+
+    /* ── INGREDIENTS TICKER ── */
+    .ticker-wrap {
+      padding: 1.2rem 0;
+      background: var(--brown);
+      overflow: hidden;
+      position: relative;
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 30s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .ticker-item {
+      padding: 0 2.5rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(250,243,224,0.55);
+      white-space: nowrap;
+    }
+    .ticker-dot { color: var(--gold); padding: 0 0.5rem; }
+
+    /* ── GALLERY ── */
+    #gallery {
+      padding: 7rem 6%;
+      background: linear-gradient(180deg, #110600 0%, #1A0A00 100%);
+    }
+    .gallery-header { margin-bottom: 3rem; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1rem;
+    }
+    .g-cell {
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      background: #2A1200;
+      cursor: pointer;
+    }
+    .g-cell:first-child { grid-row: span 2; }
+    .g-cell svg { width: 100%; height: 100%; display: block; }
+    .g-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(26,10,0,0.7) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex; align-items: flex-end; padding: 1.2rem;
+    }
+    .g-cell:hover .g-overlay { opacity: 1; }
+    .g-overlay-txt {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    /* ── TESTIMONIALS ── */
+    #reviews {
+      padding: 7rem 6%;
+      background: var(--smoke);
+      text-align: center;
+    }
+    .reviews-grid {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 1.6rem;
+    }
+    .review-card {
+      background: linear-gradient(145deg, #1E0C00, #2A1200);
+      border: 1px solid rgba(212,160,23,0.1);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: left;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .review-card:hover { transform: translateY(-5px); border-color: rgba(212,160,23,0.3); }
+    .stars { color: var(--gold); font-size: 1rem; letter-spacing: 0.1rem; margin-bottom: 1rem; }
+    .review-text {
+      font-size: 0.95rem;
+      color: rgba(250,243,224,0.72);
+      line-height: 1.75;
+      font-style: italic;
+    }
+    .reviewer {
+      margin-top: 1.4rem;
+      display: flex; align-items: center; gap: 0.9rem;
+    }
+    .avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--red), var(--brown2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem; color: #fff;
+    }
+    .reviewer-name { font-size: 0.88rem; color: var(--white); }
+    .reviewer-loc  { font-size: 0.72rem; color: rgba(250,243,224,0.4); letter-spacing: 0.1em; }
+
+    /* ── CONTACT / ORDER ── */
+    #contact {
+      padding: 7rem 6%;
+      background: linear-gradient(135deg, #110600 0%, #1E0C00 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .contact-info p {
+      margin-top: 1.4rem;
+      color: rgba(250,243,224,0.65);
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+    .info-list {
+      margin-top: 2rem;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .info-list li {
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .info-icon {
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(212,160,23,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .info-detail strong {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+    .info-detail span { color: rgba(250,243,224,0.65); font-size: 0.9rem; }
+
+    .order-form { display: flex; flex-direction: column; gap: 1rem; }
+    .order-form h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.45rem; }
+    .form-group label {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(250,243,224,0.5);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(212,160,23,0.2);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      color: var(--cream);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.92rem;
+      transition: border-color 0.3s, background 0.3s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      background: rgba(255,255,255,0.08);
+    }
+    .form-group select option { background: #1E0C00; }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-submit { margin-top: 0.5rem; }
+    .form-submit .btn { width: 100%; text-align: center; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem 6% 2rem;
+      background: #0D0500;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-style: italic;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .footer-tagline {
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(250,243,224,0.3);
+    }
+    .footer-links {
+      margin: 1.8rem 0;
+      display: flex; gap: 2rem; justify-content: center;
+      list-style: none;
+    }
+    .footer-links a {
+      color: rgba(250,243,224,0.4);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-copy {
+      font-size: 0.72rem;
+      color: rgba(250,243,224,0.2);
+    }
+
+    /* ── REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      #story, #contact { grid-template-columns: 1fr; gap: 3rem; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .g-cell:first-child { grid-row: span 1; }
+      nav { padding: 1rem 5%; }
+      .nav-links { gap: 1.4rem; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 5rem 5%; }
+      .pizza-ring { width: 220px; height: 220px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .stat-row { gap: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Slice of Heaven</div>
+  <ul class="nav-links">
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact" class="btn btn-primary" style="padding:0.55rem 1.4rem;font-size:0.75rem;">Order Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="embers" id="embers"></div>
+
+  <!-- Pizza SVG -->
+  <div class="pizza-ring">
+    <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer crust ring -->
+      <circle cx="160" cy="160" r="155" fill="#C17A3A" />
+      <circle cx="160" cy="160" r="148" fill="#E8A255" />
+      <!-- Crust texture dots -->
+      <circle cx="160" cy="16" r="5" fill="#C17A3A"/>
+      <circle cx="220" cy="35" r="4" fill="#C17A3A"/>
+      <circle cx="268" cy="75" r="5" fill="#C17A3A"/>
+      <circle cx="300" cy="130" r="4" fill="#C17A3A"/>
+      <circle cx="305" cy="195" r="5" fill="#C17A3A"/>
+      <circle cx="268" cy="248" r="4" fill="#C17A3A"/>
+      <circle cx="220" cy="288" r="5" fill="#C17A3A"/>
+      <circle cx="160" cy="305" r="4" fill="#C17A3A"/>
+      <circle cx="100" cy="288" r="5" fill="#C17A3A"/>
+      <circle cx="52" cy="248" r="4" fill="#C17A3A"/>
+      <circle cx="16" cy="195" r="5" fill="#C17A3A"/>
+      <circle cx="12" cy="130" r="4" fill="#C17A3A"/>
+      <circle cx="46" cy="75" r="5" fill="#C17A3A"/>
+      <circle cx="95" cy="35" r="4" fill="#C17A3A"/>
+      <!-- Sauce -->
+      <circle cx="160" cy="160" r="134" fill="#C0392B" />
+      <!-- Cheese -->
+      <circle cx="160" cy="160" r="120" fill="#F5C842" opacity="0.85"/>
+      <!-- Cheese blobs -->
+      <ellipse cx="160" cy="160" rx="115" ry="112" fill="#F2C030"/>
+      <ellipse cx="145" cy="148" rx="38" ry="30" fill="#F7D060" opacity="0.7"/>
+      <ellipse cx="185" cy="175" rx="32" ry="25" fill="#F7D060" opacity="0.6"/>
+      <ellipse cx="155" cy="185" rx="28" ry="20" fill="#F7D060" opacity="0.5"/>
+      <!-- Pepperoni -->
+      <circle cx="160" cy="120" r="18" fill="#8B1A10"/>
+      <circle cx="160" cy="120" r="16" fill="#B22222"/>
+      <circle cx="160" cy="120" r="7" fill="#8B1A10" opacity="0.5"/>
+      <circle cx="205" cy="150" r="18" fill="#8B1A10"/>
+      <circle cx="205" cy="150" r="16" fill="#B22222"/>
+      <circle cx="115" cy="155" r="18" fill="#8B1A10"/>
+      <circle cx="115" cy="155" r="16" fill="#B22222"/>
+      <circle cx="165" cy="195" r="18" fill="#8B1A10"/>
+      <circle cx="165" cy="195" r="16" fill="#B22222"/>
+      <circle cx="130" cy="130" r="14" fill="#8B1A10"/>
+      <circle cx="130" cy="130" r="12" fill="#B22222"/>
+      <circle cx="195" cy="185" r="14" fill="#8B1A10"/>
+      <circle cx="195" cy="185" r="12" fill="#B22222"/>
+      <!-- Basil leaves -->
+      <ellipse cx="148" cy="162" rx="10" ry="5" fill="#2E7D32" transform="rotate(-20,148,162)"/>
+      <ellipse cx="172" cy="145" rx="10" ry="5" fill="#388E3C" transform="rotate(15,172,145)"/>
+      <ellipse cx="178" cy="170" rx="9" ry="4" fill="#2E7D32" transform="rotate(-35,178,170)"/>
+      <!-- Gold ring detail -->
+      <circle cx="160" cy="160" r="156" fill="none" stroke="rgba(212,160,23,0.4)" stroke-width="1" stroke-dasharray="8 6"/>
+    </svg>
+    <div class="flame-wrap">
+      <div class="flame flame-1"></div>
+      <div class="flame flame-2"></div>
+      <div class="flame flame-3"></div>
+    </div>
+  </div>
+
+  <p class="hero-eyebrow">Wood-Fired &nbsp;·&nbsp; Artisan &nbsp;·&nbsp; Naples-Inspired</p>
+  <h1 class="hero-title">Slice of <em>Heaven</em></h1>
+  <p class="hero-sub">Where every pie is baked with fire, soul, and a century of tradition.</p>
+  <div class="hero-cta">
+    <a href="#menu" class="btn btn-primary">Explore the Menu</a>
+    <a href="#contact" class="btn btn-outline">Reserve a Table</a>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker">
+    <!-- items duplicated by JS -->
+  </div>
+</div>
+
+<!-- STORY -->
+<section id="story">
+  <div class="story-text reveal">
+    <span class="section-label">Our Story</span>
+    <h2 class="section-title">Forged in Flame,<br><em>Born from Passion</em></h2>
+    <p>It started in 1987 with a single wood-fired oven, a sack of '00' flour, and a grandmother's tomato sauce recipe guarded closer than any secret. Three generations later, the oven still burns the same imported Italian oak, and the sauce still simmers the same way.</p>
+    <p>We source our San Marzano tomatoes directly from the volcanic slopes of Mount Vesuvius, our fior di latte mozzarella from a family creamery in Campania, and our basil from the pots growing in our own kitchen window.</p>
+    <p>This is not fast food. This is slow love, at 900°F.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-num" data-target="37">0</div><div class="stat-lbl">Years Open</div></div>
+      <div class="stat"><div class="stat-num" data-target="24">0</div><div class="stat-lbl">Signature Pies</div></div>
+      <div class="stat"><div class="stat-num" data-target="900">0</div><div class="stat-lbl">°F Oven Temp</div></div>
+    </div>
+  </div>
+
+  <div class="story-visual reveal" style="transition-delay:0.2s">
+    <div class="oven-wrap">
+      <div class="oven">
+        <div class="oven-stones">⬛⬛⬛ FIREBRICK ⬛⬛⬛</div>
+        <div class="oven-arch">
+          <div class="oven-glow"></div>
+          <div class="oven-floor"></div>
+          <!-- Mini pizza SVG inside oven -->
+          <svg class="mini-pizza" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="110" rx="90" ry="20" fill="rgba(0,0,0,0.3)"/>
+            <circle cx="100" cy="100" r="85" fill="#C17A3A"/>
+            <circle cx="100" cy="100" r="78" fill="#C0392B"/>
+            <circle cx="100" cy="100" r="68" fill="#F2C030" opacity="0.9"/>
+            <circle cx="100" cy="75"  r="11" fill="#B22222"/>
+            <circle cx="130" cy="95"  r="11" fill="#B22222"/>
+            <circle cx="75"  cy="98"  r="11" fill="#B22222"/>
+            <circle cx="105" cy="120" r="11" fill="#B22222"/>
+            <ellipse cx="93" cy="102" rx="6" ry="3" fill="#2E7D32" transform="rotate(-25,93,102)"/>
+          </svg>
+          <div class="oven-label">WOOD-FIRED · 900°F</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <span class="section-label reveal">The Menu</span>
+  <h2 class="section-title reveal" style="transition-delay:0.1s">Crafted with <em>Devotion</em></h2>
+  <p class="menu-intro reveal" style="transition-delay:0.2s">Every pizza is stretched by hand, topped with intention, and fired in our 900°F wood-burning oven.</p>
+
+  <div class="menu-tabs reveal" style="transition-delay:0.3s">
+    <button class="tab active" onclick="filterMenu('pizza',this)">Pizzas</button>
+    <button class="tab" onclick="filterMenu('starter',this)">Starters</button>
+    <button class="tab" onclick="filterMenu('dessert',this)">Desserts</button>
+    <button class="tab" onclick="filterMenu('drinks',this)">Drinks</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- SPECIALS -->
+<section id="specials" class="reveal">
+  <span class="section-label">Limited Time</span>
+  <h2 class="section-title">Weekly <em>Specials</em></h2>
+  <p class="specials-sub">Ask your server — our specials change with the season, the market, and the mood of our kitchen.</p>
+  <div class="specials-row">
+    <div class="special-chip">Tuesday: Half-Price Margherita</div>
+    <div class="special-chip">Wednesday: Family Feast Bundle</div>
+    <div class="special-chip">Sunday: Chef's Secret Pie</div>
+    <div class="special-chip">Happy Hour 4–6 PM Daily</div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <span class="section-label">The Experience</span>
+    <h2 class="section-title">Straight from <em>Our Kitchen</em></h2>
+  </div>
+  <div class="gallery-grid reveal" style="transition-delay:0.2s">
+    <!-- Large cell -->
+    <div class="g-cell" style="min-height:340px">
+      <svg viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="g1" cx="50%" cy="60%">
+            <stop offset="0%" stop-color="#FF8F00" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#1A0800" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="340" fill="#1A0800"/>
+        <rect width="400" height="340" fill="url(#g1)"/>
+        <!-- Table surface -->
+        <rect x="40" y="200" width="320" height="120" rx="8" fill="#3E2005" opacity="0.7"/>
+        <!-- Large pizza -->
+        <circle cx="200" cy="195" r="130" fill="#C17A3A"/>
+        <circle cx="200" cy="195" r="120" fill="#C0392B"/>
+        <circle cx="200" cy="195" r="105" fill="#F2C030"/>
+        <circle cx="200" cy="160" r="16" fill="#B22222"/>
+        <circle cx="245" cy="185" r="16" fill="#B22222"/>
+        <circle cx="160" cy="188" r="16" fill="#B22222"/>
+        <circle cx="205" cy="215" r="16" fill="#B22222"/>
+        <circle cx="170" cy="165" r="12" fill="#B22222"/>
+        <circle cx="230" cy="215" r="12" fill="#B22222"/>
+        <ellipse cx="193" cy="195" rx="12" ry="6" fill="#2E7D32" transform="rotate(-20,193,195)"/>
+        <ellipse cx="215" cy="175" rx="11" ry="5" fill="#388E3C" transform="rotate(15,215,175)"/>
+        <!-- Steam wisps -->
+        <path d="M170 90 Q175 70 165 55" stroke="rgba(255,255,255,0.15)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M200 80 Q208 58 198 40" stroke="rgba(255,255,255,0.12)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M230 88 Q235 68 228 52" stroke="rgba(255,255,255,0.1)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Slice removed -->
+        <path d="M200 195 L200 90 A105 105 0 0 1 291 245 Z" fill="#1A0800" opacity="0.85"/>
+        <path d="M200 195 L200 90 A105 105 0 0 1 291 245 Z" fill="none" stroke="#C17A3A" stroke-width="2"/>
+      </svg>
+      <div class="g-overlay"><span class="g-overlay-txt">The Classic Margherita</span></div>
+    </div>
+    <!-- Top-right -->
+    <div class="g-cell" style="min-height:160px">
+      <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <rect width="200" height="160" fill="#2A1000"/>
+        <rect x="10" y="30" width="180" height="100" rx="6" fill="#3E2005"/>
+        <circle cx="60" cy="80" r="40" fill="#C17A3A"/>
+        <circle cx="60" cy="80" r="36" fill="#C0392B"/>
+        <circle cx="60" cy="80" r="30" fill="#F2C030"/>
+        <circle cx="60" cy="70" r="8" fill="#B22222"/>
+        <circle cx="75" cy="85" r="7" fill="#B22222"/>
+        <circle cx="48" cy="88" r="7" fill="#B22222"/>
+        <circle cx="140" cy="80" r="40" fill="#C17A3A"/>
+        <circle cx="140" cy="80" r="36" fill="#C0392B"/>
+        <circle cx="140" cy="80" r="30" fill="#F5D060"/>
+        <circle cx="135" cy="70" r="8" fill="#228B22"/>
+        <circle cx="148" cy="83" r="7" fill="#228B22"/>
+        <circle cx="128" cy="86" r="7" fill="#228B22"/>
+      </svg>
+      <div class="g-overlay"><span class="g-overlay-txt">Mini Pies</span></div>
+    </div>
+    <!-- Bottom-right top -->
+    <div class="g-cell" style="min-height:160px">
+      <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <rect width="200" height="160" fill="#1A0800"/>
+        <!-- Tiramisu-ish dessert -->
+        <rect x="30" y="40" width="140" height="80" rx="6" fill="#C17A3A"/>
+        <rect x="30" y="40" width="140" height="24" rx="6" fill="#F5F5DC"/>
+        <rect x="30" y="100" width="140" height="20" rx="6" fill="#F5F5DC"/>
+        <rect x="30" y="58" width="140" height="48" fill="#6B3A1F"/>
+        <circle cx="70" cy="82" r="8" fill="#D4A017"/>
+        <circle cx="100" cy="82" r="8" fill="#D4A017"/>
+        <circle cx="130" cy="82" r="8" fill="#D4A017"/>
+        <!-- Fork -->
+        <rect x="175" y="35" width="3" height="90" rx="2" fill="rgba(255,255,255,0.3)"/>
+        <rect x="172" y="35" width="2" height="20" rx="1" fill="rgba(255,255,255,0.3)"/>
+        <rect x="178" y="35" width="2" height="20" rx="1" fill="rgba(255,255,255,0.3)"/>
+      </svg>
+      <div class="g-overlay"><span class="g-overlay-txt">Desserts</span></div>
+    </div>
+    <!-- Bottom-right -->
+    <div class="g-cell" style="min-height:160px">
+      <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <rect width="200" height="160" fill="#1E0C00"/>
+        <!-- Wine glass -->
+        <path d="M90 130 L110 130 L105 80 Q115 40 100 35 Q85 40 95 80 Z" fill="rgba(192,57,43,0.6)"/>
+        <ellipse cx="100" cy="80" rx="22" ry="10" fill="rgba(192,57,43,0.4)"/>
+        <rect x="98" y="130" width="4" height="20" fill="rgba(255,255,255,0.2)"/>
+        <ellipse cx="100" cy="150" rx="14" ry="4" fill="rgba(255,255,255,0.15)"/>
+        <path d="M100 35 Q107 50 112 70" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none"/>
+        <!-- Label -->
+        <text x="100" y="98" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.4)" font-family="serif">CHIANTI</text>
+      </svg>
+      <div class="g-overlay"><span class="g-overlay-txt">Wine Pairing</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <span class="section-label reveal">Guests Say</span>
+  <h2 class="section-title reveal" style="transition-delay:0.1s">Loved by <em>Thousands</em></h2>
+  <div class="reviews-grid">
+    <div class="review-card reveal" style="transition-delay:0.1s">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"The crust is impossibly thin, charred in all the right places. The Diavola had a heat that crept up slowly — exactly as it should. Best pizza I've had outside Naples."</p>
+      <div class="reviewer">
+        <div class="avatar">M</div>
+        <div><div class="reviewer-name">Marco D.</div><div class="reviewer-loc">New York · Regular since 2019</div></div>
+      </div>
+    </div>
+    <div class="review-card reveal" style="transition-delay:0.2s">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"I drove two hours just for the Truffle Bianca. Worth every mile. The ambience is warm and intimate — you feel like you're dining in someone's grandmother's kitchen."</p>
+      <div class="reviewer">
+        <div class="avatar">S</div>
+        <div><div class="reviewer-name">Sofia R.</div><div class="reviewer-loc">Boston · Food Blogger</div></div>
+      </div>
+    </div>
+    <div class="review-card reveal" style="transition-delay:0.3s">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Family-owned, family-run, and it shows in every bite. The Margherita alone is life-changing. This is the real deal — no shortcuts, no gimmicks."</p>
+      <div class="reviewer">
+        <div class="avatar">L</div>
+        <div><div class="reviewer-name">Liam K.</div><div class="reviewer-loc">Chicago · Yelp Elite</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-info reveal">
+    <span class="section-label">Find Us</span>
+    <h2 class="section-title">Come <em>Hungry</em></h2>
+    <p>Whether you're dropping in for a quick slice or settling in for a long evening, we have a table with your name on it. Reservations recommended on weekends.</p>
+    <ul class="info-list">
+      <li>
+        <div class="info-icon">📍</div>
+        <div class="info-detail"><strong>Address</strong><span>42 Fornace Lane, Brooklyn, NY 11201</span></div>
+      </li>
+      <li>
+        <div class="info-icon">🕐</div>
+        <div class="info-detail"><strong>Hours</strong><span>Mon–Thu 11am–10pm · Fri–Sat 11am–11pm · Sun 12pm–9pm</span></div>
+      </li>
+      <li>
+        <div class="info-icon">📞</div>
+        <div class="info-detail"><strong>Phone</strong><span>(718) 555-0192</span></div>
+      </li>
+      <li>
+        <div class="info-icon">✉️</div>
+        <div class="info-detail"><strong>Email</strong><span>ciao@sliceofheaven.com</span></div>
+      </li>
+    </ul>
+  </div>
+  <div class="order-form reveal" style="transition-delay:0.2s">
+    <h3>Reserve a Table</h3>
+    <p style="color:rgba(250,243,224,0.5);font-size:0.85rem;margin-bottom:0.8rem;">We'll confirm within 30 minutes.</p>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" placeholder="Giovanni"/></div>
+      <div class="form-group"><label>Last Name</label><input type="text" placeholder="Russo"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date"/></div>
+      <div class="form-group"><label>Time</label>
+        <select>
+          <option>6:00 PM</option><option>6:30 PM</option><option>7:00 PM</option>
+          <option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Guests</label>
+        <select><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select>
+      </div>
+      <div class="form-group"><label>Phone</label><input type="tel" placeholder="(718) 555-0000"/></div>
+    </div>
+    <div class="form-group"><label>Special Requests</label><textarea placeholder="Allergies, celebrations, seating preference…"></textarea></div>
+    <div class="form-submit"><button class="btn btn-primary" onclick="handleReserve(event)">Reserve My Table</button></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Slice of Heaven</div>
+  <div class="footer-tagline">Wood-Fired &nbsp;·&nbsp; Brooklyn, NY &nbsp;·&nbsp; Since 1987</div>
+  <ul class="footer-links">
+    <li><a href="#story">Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <p class="footer-copy">&copy; 2026 Slice of Heaven. All rights reserved. Made with fire &amp; love.</p>
+</footer>
+
+<script>
+  /* ── NAVBAR SCROLL ── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  /* ── EMBERS ── */
+  const emberContainer = document.getElementById('embers');
+  const EMBER_COUNT = 22;
+  for (let i = 0; i < EMBER_COUNT; i++) {
+    const e = document.createElement('div');
+    e.className = 'ember';
+    const size = 2 + Math.random() * 4;
+    const left = 20 + Math.random() * 60;
+    const dur  = 6 + Math.random() * 10;
+    const delay = Math.random() * 12;
+    const dx   = (Math.random() - 0.5) * 160;
+    const hue  = Math.random() > 0.5 ? '#FF8F00' : '#F44336';
+    e.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${left}%;bottom:-10px;
+      background:${hue};
+      box-shadow:0 0 6px 2px ${hue};
+      --dx:${dx}px;
+      animation-duration:${dur}s;
+      animation-delay:${delay}s;
+    `;
+    emberContainer.appendChild(e);
+  }
+
+  /* ── TICKER ── */
+  const items = [
+    'San Marzano Tomatoes','Fior di Latte Mozzarella','00 Flour','Italian Basil',
+    'Prosciutto di Parma','Nduja Sausage','Truffle Oil','Parmigiano-Reggiano',
+    'Kalamata Olives','Artichoke Hearts','Wild Mushrooms','Ricotta Fresca',
+    'Burrata','Grana Padano','Capers from Pantelleria','Calabrian Chilli'
+  ];
+  const track = document.getElementById('ticker');
+  const fullList = [...items, ...items]; // duplicate for seamless loop
+  track.innerHTML = fullList.map(it =>
+    `<span class="ticker-item">${it}<span class="ticker-dot">✦</span></span>`
+  ).join('');
+
+  /* ── MENU DATA ── */
+  const menuData = [
+    { cat:'pizza', name:'Margherita Classica', desc:'San Marzano tomato, fior di latte, fresh basil, extra-virgin olive oil.', price:'$18', tag:'Signature', bg:['#C0392B','#F2C030'] },
+    { cat:'pizza', name:'Diavola', desc:'Spicy Calabrian nduja, tomato, smoked mozzarella, fresh chilli, honey drizzle.', price:'$22', tag:'Hot', bg:['#8B1A10','#E8A255'] },
+    { cat:'pizza', name:'Truffle Bianca', desc:'White base, truffle cream, wild mushrooms, taleggio, fresh thyme.', price:'$26', tag:'Premium', bg:['#3E2005','#F5D060'] },
+    { cat:'pizza', name:'Prosciutto e Fichi', desc:'San Marzano base, mozzarella, prosciutto crudo, fresh figs, rocket, balsamic.', price:'$24', tag:'Seasonal', bg:['#6B3A1F','#F2C030'] },
+    { cat:'pizza', name:'Quattro Formaggi', desc:'Mozzarella, gorgonzola, taleggio, parmigiano-reggiano — a decadent white pie.', price:'$23', tag:'Rich', bg:['#C17A3A','#F5D060'] },
+    { cat:'pizza', name:'Verdure', desc:'Grilled courgette, aubergine, capsicum, red onion, smoked mozzarella, basil.', price:'$20', tag:'Vegetarian', bg:['#2E7D32','#F2C030'] },
+    { cat:'starter', name:'Bruschetta al Pomodoro', desc:'Toasted sourdough, heirloom tomatoes, garlic, basil, aged balsamic.', price:'$10', tag:'Classic', bg:['#C0392B','#E8A255'] },
+    { cat:'starter', name:'Arancini al Ragù', desc:'Crispy risotto balls stuffed with slow-cooked beef ragù and smoked provola.', price:'$13', tag:'Crowd Fav', bg:['#C17A3A','#F5D060'] },
+    { cat:'starter', name:'Burrata & Prosciutto', desc:'Hand-pulled burrata, 18-month prosciutto crudo, peach, micro basil, honey.', price:'$16', tag:'Premium', bg:['#6B3A1F','#F5F5DC'] },
+    { cat:'dessert', name:'Tiramisu della Nonna', desc:'House-made espresso-soaked ladyfingers, mascarpone cream, Valrhona cocoa.', price:'$11', tag:'Signature', bg:['#3E2005','#D4A017'] },
+    { cat:'dessert', name:'Panna Cotta al Miele', desc:'Vanilla panna cotta, wildflower honey, honeycomb, toasted pistachio.', price:'$10', tag:'Light', bg:['#6B3A1F','#FFF9C4'] },
+    { cat:'drinks', name:'Chianti Classico', desc:'A bold, earthy Sangiovese from the heart of Tuscany — pairs with everything.', price:'$14', tag:'Glass', bg:['#8B1A10','#C17A3A'] },
+    { cat:'drinks', name:'San Pellegrino Limonata', desc:'Classic sparkling Italian lemonade. Crisp, refreshing, essential.', price:'$5', tag:'Non-Alc', bg:['#F5D060','#C0392B'] },
+    { cat:'drinks', name:'Negroni Sour', desc:'Campari, sweet vermouth, gin, lemon, egg white. A Roman ritual.', price:'$15', tag:'Cocktail', bg:['#C0392B','#D4A017'] },
+  ];
+
+  function pizzaSVG(bg) {
+    const [base, cheese] = bg;
+    return `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <rect width="300" height="180" fill="#1A0800"/>
+      <radialGradient id="rg${Math.random().toString(36).slice(2)}" cx="50%" cy="70%">
+        <stop offset="0%" stop-color="${base}" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#0D0500"/>
+      </radialGradient>
+      <circle cx="150" cy="110" r="90" fill="#C17A3A"/>
+      <circle cx="150" cy="110" r="82" fill="${base}"/>
+      <circle cx="150" cy="110" r="70" fill="${cheese}" opacity="0.9"/>
+      <circle cx="150" cy="86" r="12" fill="${base}" opacity="0.7"/>
+      <circle cx="178" cy="105" r="11" fill="${base}" opacity="0.7"/>
+      <circle cx="125" cy="108" r="11" fill="${base}" opacity="0.7"/>
+      <circle cx="155" cy="128" r="10" fill="${base}" opacity="0.7"/>
+      <ellipse cx="143" cy="110" rx="9" ry="5" fill="#2E7D32" transform="rotate(-20,143,110)"/>
+      <ellipse cx="160" cy="95"  rx="8" ry="4" fill="#388E3C" transform="rotate(15,160,95)"/>
+    </svg>`;
+  }
+
+  function renderMenu(cat) {
+    const grid = document.getElementById('menuGrid');
+    const filtered = menuData.filter(d => d.cat === cat);
+    grid.innerHTML = filtered.map(item => `
+      <div class="menu-card">
+        <div class="card-img">${pizzaSVG(item.bg)}</div>
+        <div class="card-body">
+          <div class="card-name">${item.name}</div>
+          <div class="card-desc">${item.desc}</div>
+          <div class="card-footer">
+            <span class="card-price">${item.price}</span>
+            <span class="card-tag">${item.tag}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    // Trigger animations
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.menu-card').forEach((card, i) => {
+        setTimeout(() => card.classList.add('visible'), i * 80);
+      });
+    });
+  }
+
+  function filterMenu(cat, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderMenu(cat);
+  }
+
+  renderMenu('pizza');
+
+  /* ── SCROLL REVEAL ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* ── COUNTER ANIMATION ── */
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.querySelectorAll('[data-target]').forEach(el => {
+        const target = +el.dataset.target;
+        const start = performance.now();
+        const dur = 1600;
+        const tick = (now) => {
+          const p = Math.min((now - start) / dur, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(ease * target);
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      counterObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-row').forEach(el => counterObserver.observe(el));
+
+  /* ── RESERVATION HANDLER ── */
+  function handleReserve(e) {
+    e.preventDefault();
+    const btn = e.target;
+    btn.textContent = 'Booking…';
+    btn.style.opacity = '0.7';
+    setTimeout(() => {
+      btn.textContent = 'Table Reserved! Ciao! 🍕';
+      btn.style.background = '#2E7D32';
+      btn.style.opacity = '1';
+    }, 1200);
+  }
+</script>
+</body>
+</html>
